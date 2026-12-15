@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스는 어디서 왔을까?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>
+/* ===== 영상 설정: 바꾸고 싶으면 여기만 고치세요 =====
+   id: 유튜브 주소의 v= 뒤 글자, start/end: 초 단위 (end가 0이면 끝까지) */
+const VIDEOS = {
+  santa: { id: "cbA2NBgESLM", start: 0, end: 0 },
+  world: { id: "ihflmf5_ak0", start: 0, end: 0 }
+};
+</script>
+<style>
+:root{
+  --night:#031630; --navy:#052A56; --card:#0D3B72; --line:#2A5C99;
+  --white:#fff; --soft:#C9DAEF; --gold:#FFD97E; --rose:#FFD2D7; --red:#D9404F;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(var(--night),var(--navy) 85%);color:var(--white);
+  font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","맑은 고딕",sans-serif;word-break:keep-all}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:5px solid var(--gold);outline-offset:5px}
+#snow,#village{position:fixed;pointer-events:none}
+#snow{inset:0;width:100%;height:100%;opacity:.3}
+body.village #snow{opacity:1}
+#village{left:0;right:0;bottom:0;width:100%;height:40vh;display:none}
+body.village #village{display:block}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:80px 120px 110px;display:none;flex-direction:column;justify-content:center;gap:52px}
+.slide.on{display:flex;animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+h1{font-size:132px;font-weight:900;line-height:1.12;letter-spacing:-.04em}
+h2{font-size:84px;font-weight:900;line-height:1.18;letter-spacing:-.035em}
+h3{font-size:46px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+p,li{font-size:38px;line-height:1.5;color:var(--soft)}
+b,.gold{color:var(--gold)}
+.lead{font-size:46px;color:var(--white)}
+.row{display:flex;gap:80px;align-items:center}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:34px}
+.top{justify-content:flex-start;padding-top:130px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.cols>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.art svg{display:block;height:100%;width:auto;margin:auto}
+.art{flex:none}
+.pill{border-radius:999px;background:var(--gold);color:#05234A;font-weight:800;font-size:36px;padding:20px 46px;text-decoration:none;display:inline-block;transition:transform .15s}
+.pill:hover{transform:scale(1.04)}
+.pill.ghost{background:transparent;color:var(--white);box-shadow:inset 0 0 0 3px var(--line)}
+/* 이름 풀이 */
+.word{display:flex;align-items:flex-start;gap:44px}
+.word div{text-align:center}
+.word strong{display:block;font-size:104px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.word i{font-style:normal;font-size:84px;font-weight:800;color:var(--rose);line-height:1.45}
+.year{font-size:300px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--gold)}
+.year small{font-size:110px;letter-spacing:0}
+.facts{list-style:none;padding:0;display:flex;flex-direction:column;gap:36px}
+.facts h3{color:var(--white)}
+/* 변화 */
+.arrow{align-self:center;font-size:80px;color:var(--rose)}
+.evolve{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:30px}
+.evolve>div{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+/* 영상 */
+.vid{gap:30px;padding-top:60px}
+.vid h2{font-size:64px}
+.player{position:relative;aspect-ratio:16/9;width:1240px;border-radius:16px;overflow:hidden;background:#000;flex:none}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.play{position:absolute;inset:0;width:100%;background:#000 center/cover;display:grid;place-items:center}
+.play span{background:var(--gold);color:#05234A;font-weight:900;font-size:46px;padding:26px 60px;border-radius:999px}
+.vid .side{display:flex;flex-direction:column;gap:28px;align-items:flex-start}
+.vid ul{list-style:none;padding:0}
+.vid li{font-size:33px;line-height:1.35;padding:11px 0}
+.vid .pill{font-size:30px;padding:16px 34px}
+/* 퀴즈 */
+.quiz{min-height:680px;display:flex;flex-direction:column;gap:44px}
+.quiz .num{font-size:36px;font-weight:700;color:var(--rose)}
+.quiz .q{font-size:72px;font-weight:900;line-height:1.28;letter-spacing:-.03em}
+.opts{display:flex;gap:32px}
+.opts button{flex:1;border-radius:16px;background:var(--card);color:var(--white);font-size:50px;font-weight:800;padding:44px 24px;transition:transform .15s}
+.opts.ox button{font-size:150px;font-weight:900;padding:14px;line-height:1.2}
+.opts button:not(:disabled):hover{transform:scale(1.03)}
+.opts button:disabled{cursor:default;opacity:.45}
+.opts button.right{background:var(--gold);color:#05234A;opacity:1}
+.opts button.wrong{background:var(--red);opacity:1}
+.ans{display:flex;gap:40px;align-items:center;min-height:120px}
+.ans p{flex:1;color:var(--white);font-size:40px}
+/* 나라 */
+.world{display:grid;grid-template-columns:1000px 1fr;gap:60px;align-items:stretch}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.map button{background:var(--card);border-radius:16px;padding:26px;color:var(--white);font-size:40px;font-weight:800;display:flex;flex-direction:column;gap:14px;align-items:center;transition:transform .15s}
+.map button:hover{transform:scale(1.03)}
+.map button[aria-pressed=true]{background:var(--gold);color:#05234A}
+.map .art{height:170px}
+.detail{display:flex;flex-direction:column;justify-content:center;gap:26px}
+.detail h3{font-size:60px;font-weight:900;color:var(--gold)}
+.detail p{font-size:40px;color:var(--white)}
+/* 연표 */
+.time{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:34px;border-top:6px solid var(--line)}
+.time li{position:relative;padding-top:48px;font-size:34px;line-height:1.45}
+.time li::before{content:"";position:absolute;top:-19px;left:0;width:32px;height:32px;border-radius:50%;background:var(--gold);box-shadow:0 0 34px var(--gold)}
+.time strong{display:block;font-size:76px;font-weight:900;color:var(--white);letter-spacing:-.04em}
+/* 조작 */
+nav{position:fixed;right:22px;bottom:18px;display:flex;gap:8px;align-items:center;z-index:5;background:#031630;border-radius:999px;padding:6px}
+nav button{min-width:46px;height:46px;border-radius:999px;background:transparent;color:#fff;font-size:17px;font-weight:700;padding:0 14px}
+nav button:hover{background:var(--card)}
+nav span{font-size:17px;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+#notes{position:fixed;left:20px;right:20px;bottom:84px;background:#fff;color:#12233A;border-radius:16px;padding:22px 28px;z-index:4;font-size:20px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="village" viewBox="0 0 1920 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="stage">
+
+<section class="slide top" data-village>
+  <h1>크리스마스는<br>어디서 왔을까?</h1>
+  <p class="lead">산타, 트리, 양말에 숨은 이야기를 찾아서</p>
+</section>
+
+<section class="slide">
+  <h2>크리스마스 하면<br>뭐가 제일 먼저 떠올라요?</h2>
+  <div class="row" style="justify-content:space-between;padding:0 60px">
+    <div class="art" data-art="tree" style="height:400px"></div>
+    <div class="art" data-art="santa" style="height:400px"></div>
+    <div class="art" data-art="stocking" style="height:360px"></div>
+    <div class="art" data-art="gift" style="height:320px"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>예수의 탄생을 기념하는 날</h2>
+  <div class="word">
+    <div><strong>Christ</strong><p>그리스도</p></div><i>+</i>
+    <div><strong>Mass</strong><p>미사 (예배)</p></div><i>=</i>
+    <div><strong class="gold">Christmas</strong><p>그리스도를 기리는 예배</p></div>
+  </div>
+  <p class="lead">지금은 종교가 없는 사람도 함께 즐기는<br>세계인의 축제가 되었어요.</p>
+</section>
+
+<section class="slide">
+  <h2>왜 하필 12월 25일일까?</h2>
+  <div class="row">
+    <div><p>가장 오래된 기록은</p><div class="year">336<small>년</small></div><p>로마의 기록이에요</p></div>
+    <ul class="facts grow">
+      <li><h3>성경에는 날짜가 없어요</h3>예수가 태어난 날이 며칠인지 적혀 있지 않아요.</li>
+      <li><h3>이유는 아직 수수께끼!</h3>3월 25일에서 아홉 달을 더했다는 이야기도 있고, 로마의 태양신 축제와 관련 있다는 이야기도 있어요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="row">
+    <div class="art" data-art="bishop" style="height:760px"></div>
+    <div class="stack grow">
+      <h2>산타의 시작은<br>진짜 있었던 사람!</h2>
+      <p class="lead"><b>성 니콜라스</b>는 약 1,700년 전,<br>지금의 튀르키예 땅에 살던 주교예요.</p>
+      <p>가난한 세 자매의 집에 밤마다 몰래<br>금을 넣어 주었다는 이야기가 전해져요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide vid" data-video="santa">
+  <h2>산타는 왜 선물을 나눠줄까?</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="player"></div>
+    <div class="side">
+      <h3 class="gold">보면서 찾아봐요</h3>
+      <ul><li>니콜라스는 어떤 사람이었나요?</li><li>산타라는 이름은 어느 나라에서 자리 잡았나요?</li></ul>
+      <a class="pill ghost" target="_blank" rel="noopener">유튜브에서 열기</a>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>니콜라스가 산타가 되기까지</h2>
+  <div class="evolve">
+    <div><div class="art" data-art="bishop" style="height:400px"></div><h3>성 니콜라스</h3><p>튀르키예<br>남몰래 도와준 주교</p></div>
+    <div class="arrow">→</div>
+    <div><div class="art" data-art="sinter" style="height:400px"></div><h3>신터클라스</h3><p>네덜란드<br>선물을 주는 성인</p></div>
+    <div class="arrow">→</div>
+    <div><div class="art" data-art="santa" style="height:400px"></div><h3>산타클로스</h3><p>미국<br>시와 그림으로 유명해져요</p></div>
+  </div>
+</section>
+
+<section class="slide"><div class="quiz" data-quiz="ox"></div></section>
+
+<section class="slide">
+  <div class="row">
+    <div class="stack grow">
+      <h2>트리의 고향은 어디?</h2>
+      <ul class="facts">
+        <li><h3>1500년대, 독일 지역</h3>나무를 꾸미던 풍습이 오늘날 트리의 시작으로 알려져 있어요.</li>
+        <li><h3>1840년대, 영국</h3>빅토리아 여왕 가족과 트리 그림이 신문에 실리면서 큰 인기를 얻었어요.</li>
+        <li><h3>왜 늘 푸른 나무일까?</h3>추운 겨울에도 푸른 잎이 변하지 않는 생명을 떠올리게 했어요.</li>
+      </ul>
+    </div>
+    <div class="art" data-art="tree" style="height:800px"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>이것도 다 이유가 있어요</h2>
+  <div class="cols">
+    <div><div class="art" data-art="stocking" style="height:310px"></div><h3>양말</h3><p>니콜라스가 던진 금이 말리려고 걸어 둔 양말에 쏙 들어갔대요.</p></div>
+    <div><div class="art" data-art="gift" style="height:310px"></div><h3>선물</h3><p>아기 예수를 찾아온 동방박사들의 선물을 떠올리게 해요.</p></div>
+    <div><div class="art" data-art="note" style="height:310px"></div><h3>캐럴</h3><p>‘고요한 밤 거룩한 밤’은 1818년 오스트리아 마을에서 처음 불렸어요.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>어느 나라로 가 볼까?</h2>
+  <div class="world"><div class="map"></div><div class="detail" aria-live="polite"></div></div>
+</section>
+
+<section class="slide vid" data-video="world">
+  <h2>영상으로 떠나는 여섯 나라</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="player"></div>
+    <div class="side">
+      <ul>
+        <li><b>영국</b> 당기면 펑! 크래커</li>
+        <li><b>독일</b> 크리스마스 시장</li>
+        <li><b>멕시코</b> 라스 포사다스 행진</li>
+        <li><b>스웨덴</b> 촛불 든 루치아의 날</li>
+        <li><b>호주</b> 한여름의 크리스마스</li>
+        <li><b>일본</b> 치킨과 케이크</li>
+      </ul>
+      <a class="pill ghost" target="_blank" rel="noopener">유튜브에서 열기</a>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>우리나라에는 언제 왔을까?</h2>
+  <ol class="time">
+    <li><strong>1884</strong>서양 선교사를 통해 크리스마스가 들어왔어요.</li>
+    <li><strong>1897</strong>배재학당에서 등불 수백 개를 만들어 걸었어요.</li>
+    <li><strong>1932</strong>결핵 환자를 돕는 첫 크리스마스 씰에 남대문을 그렸어요.</li>
+    <li><strong>1945</strong>광복 뒤 미군정 때 쉬는 날이 되었어요.</li>
+    <li><strong>1949</strong>대한민국 정부도 공휴일로 정했어요.</li>
+  </ol>
+</section>
+
+<section class="slide top" data-village>
+  <h2>오늘날 우리의 크리스마스</h2>
+  <p class="lead">케이크를 나눠 먹고, 반짝이는 거리를 걷고,<br>교회와 성당에 가고, 이웃을 위해 <b>기부</b>도 해요.</p>
+  <p class="lead">여러분은 누구와 보내고 싶나요?</p>
+</section>
+
+<section class="slide"><div class="quiz" data-quiz="final"></div></section>
+
+<section class="slide top" data-village>
+  <h1>메리 크리스마스!</h1>
+  <p class="lead">니콜라스처럼, 올해는 누군가를 <b>몰래 기쁘게</b> 해 볼까요?</p>
+</section>
+</main>
+
+<nav aria-label="슬라이드 조작">
+  <button id="prev" aria-label="이전 슬라이드">←</button><span id="count"></span><button id="next" aria-label="다음 슬라이드">→</button>
+  <button id="noteBtn" title="단축키 N">대본</button><button id="full" title="단축키 F">전체 화면</button>
+</nav>
+<div id="notes" hidden></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ===== 발표자 대본: [제목, 예상 초, 대본] ===== */
+const NOTES=[
+["표지",30,"안녕하세요! 곧 크리스마스죠. 오늘은 우리가 매년 보내는 크리스마스가 어디서 왔는지 함께 찾아볼 거예요. 중간에 퀴즈도 있으니 잘 들어 주세요."],
+["몸풀기 질문",60,"크리스마스 하면 뭐가 제일 먼저 떠오르나요? (3~4명에게 물어보기) 오늘 이 그림들에 숨은 이야기를 하나씩 알아볼게요."],
+["크리스마스의 뜻",60,"크리스마스는 예수의 탄생을 기념하는 날이에요. 그리스도를 뜻하는 Christ와 미사를 뜻하는 Mass가 합쳐진 말이죠. X-mas의 X는 그리스어로 그리스도를 쓸 때 첫 글자에서 왔어요."],
+["왜 12월 25일?",60,"성경에는 예수가 태어난 날짜가 없어요. 12월 25일에 기념했다는 가장 오래된 기록은 336년 로마의 것이에요. 왜 이날인지는 학자들도 의견이 달라요."],
+["성 니콜라스",60,"산타의 시작이 된 니콜라스는 실제로 있었던 사람이에요. 다만 금을 몰래 준 이야기는 오랫동안 전해 내려온 이야기라서 어디까지 사실인지는 알 수 없어요."],
+["영상 1",190,"3분 1초 영상이에요. 시작하기 전에 오른쪽 질문 두 개를 읽어 주세요. 끝나면 답을 물어보세요. (답: 어려운 이웃을 도운 사람 / 미국)"],
+["산타의 변신",60,"니콜라스 이야기는 유럽에 퍼졌고 네덜란드에서는 신터클라스라고 불렀어요. 네덜란드 사람들이 미국으로 가면서 산타클로스가 되었죠. 1823년의 시와 화가 토머스 내스트의 그림이 지금의 산타 모습을 널리 알렸어요."],
+["O/X 퀴즈",60,"모두 일어나서 팔로 O, X를 만들게 해 보세요. 다 정하면 답을 눌러요."],
+["트리",60,"트리의 시작은 여러 이야기가 있지만, 1500년대 독일 지역의 기록이 잘 알려져 있어요. 영국 왕실의 트리 그림이 신문에 실리면서 더 널리 유행했어요."],
+["양말, 선물, 캐럴",60,"양말 이야기도 니콜라스 전설에서 나왔다고 해요. 고요한 밤 거룩한 밤의 첫 소절을 다 같이 불러 봐도 좋아요."],
+["나라 카드",60,"아이들에게 가고 싶은 나라를 고르게 하고 카드를 눌러 주세요. 시간이 없으면 세 나라만 해도 충분해요."],
+["영상 2",245,"4분 2초 영어 영상이에요. 오른쪽에 한국어 정리가 있어요. 나라가 바뀔 때마다 어느 나라인지 말해 주세요. 시간이 부족하면 중간에 넘겨도 돼요."],
+["한국의 크리스마스",80,"1884년 선교사를 통해 들어왔어요. 배재학당의 등불은 전통 등과 만난 우리식 장식이었죠. 크리스마스 씰은 결핵 환자를 도우려고 만든 거예요. 첫 씰의 그림은 퀴즈에 나오니 힘주어 말해 주세요."],
+["오늘날",30,"여러분은 올해 크리스마스를 누구와 보내고 싶나요? (1~2명에게 물어보기)"],
+["마지막 퀴즈",70,"세 문제예요. 손가락으로 1, 2, 3번을 들게 해 보세요."],
+["마무리",30,"크리스마스의 시작에는 남을 몰래 도운 마음이 있었어요. 여러분도 올해 누군가를 몰래 기쁘게 해 보세요. 들어 주셔서 고맙습니다. 메리 크리스마스!"]
+];
+
+const QUIZ={
+ ox:[
+  {q:"성경에는 예수가 12월 25일에 태어났다고 적혀 있다.",o:["O","X"],a:1,w:"성경에는 날짜가 나오지 않아요."},
+  {q:"산타의 시작이 된 니콜라스는 실제로 있었던 사람이다.",o:["O","X"],a:0,w:"지금의 튀르키예 땅에 살던 주교였어요."}],
+ final:[
+  {q:"산타클로스라는 이름은 네덜란드의 누구에게서 왔을까요?",o:["신데렐라","신터클라스","루돌프"],a:1,w:"신터클라스가 미국에서 산타클로스가 되었어요."},
+  {q:"‘고요한 밤 거룩한 밤’이 처음 불린 나라는 어디일까요?",o:["오스트리아","호주","미국"],a:0,w:"1818년 크리스마스이브, 오스트리아의 작은 마을이었어요."},
+  {q:"우리나라 첫 크리스마스 씰에는 무엇이 그려졌을까요?",o:["호랑이","한라산","남대문"],a:2,w:"1932년에 남대문을 그린 씰이 나왔어요."}]
+};
+
+const COUNTRIES=[
+ ["필리핀","parol","별 모양 등불, 파롤","대나무와 종이로 만든 별 등불을 집집마다 걸어요. 9월부터 크리스마스 분위기가 시작돼요!"],
+ ["에티오피아","genna","1월 7일이 크리스마스","다른 달력을 쓰기 때문이에요. 이날 하키와 비슷한 ‘겐나’ 놀이를 해요."],
+ ["이탈리아","broom","빗자루 탄 할머니, 베파나","1월 5일 밤에 찾아와 착한 아이에게는 사탕을, 말썽꾸러기에게는 석탄을 준대요."],
+ ["스웨덴","goat","거대한 짚 염소","예블레라는 도시는 해마다 커다란 짚 염소를 세워요. 그런데 누가 자꾸 몰래 불태운대요!"],
+ ["오스트리아","krampus","무서운 괴물, 크람푸스","12월 초, 뿔 달린 크람푸스가 성 니콜라스와 함께 다니며 말썽꾸러기를 혼내 준대요."],
+ ["아이슬란드","book","산타가 열세 명?","장난꾸러기 ‘율 라드’ 열세 명이 하루에 한 명씩 찾아와요. 이브에는 책을 선물하고 읽어요."]
+];
+
+/* ===== 그림 ===== */
+const svg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
+const person=(robe,trim,hat,extra="",beard="#fff")=>svg(260,400,`
+ <path d="M130 150C70 150 45 230 30 385H230C215 230 190 150 130 150Z" fill="${robe}"/>${trim}
+ <circle cx="130" cy="125" r="50" fill="#F6CDAE"/>
+ <path d="M80 122C78 205 108 226 130 226S182 205 180 122C166 148 150 142 130 142S94 148 80 122Z" fill="${beard}"/>
+ <circle cx="112" cy="118" r="5" fill="#26364D"/><circle cx="148" cy="118" r="5" fill="#26364D"/>
+ <circle cx="130" cy="134" r="8" fill="#E99A86"/><path d="M116 156Q130 168 144 156" stroke="#B5575B" stroke-width="5" fill="none" stroke-linecap="round"/>
+ ${hat}${extra}`);
+const staff=`<path d="M232 385V120C232 78 188 82 194 112" stroke="#FFD97E" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+const mitre=(c)=>`<path d="M82 96C74 50 110 22 130 6C150 22 186 50 178 96Z" fill="${c}"/><path d="M130 24V92M108 56H152" stroke="#FFD97E" stroke-width="9"/><path d="M81 94H179" stroke="#FFD97E" stroke-width="12"/>`;
+const ball=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}"/>`;
+const star=(x,y,r,c)=>{let p="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,k=i%2?r*.45:r;p+=`${x+Math.cos(a)*k},${y+Math.sin(a)*k} `}return `<polygon points="${p}" fill="${c}"/>`};
+const ART={
+ tree:svg(320,440,`<rect x="138" y="370" width="44" height="60" fill="#8A5A3C"/>
+  <path d="M160 170L300 380H20Z" fill="#1F7A5C"/><path d="M160 100L268 280H52Z" fill="#2A9470"/><path d="M160 40L232 180H88Z" fill="#38AD85"/>
+  <path d="M100 160Q160 195 226 168M66 258Q160 302 258 262M34 358Q160 402 288 360" stroke="#FFD97E" stroke-width="6" fill="none"/>
+  ${ball(130,150,"#FFD2D7")}${ball(185,140,"#D9404F")}${ball(105,250,"#D9404F")}${ball(165,245,"#FFD97E")}${ball(220,246,"#FFD2D7")}${ball(80,345,"#FFD97E")}${ball(150,345,"#FFD2D7")}${ball(235,340,"#D9404F")}${star(160,40,36,"#FFD97E")}`),
+ stocking:svg(260,330,`<path d="M80 60H190V190C190 215 205 225 222 240C255 272 225 318 180 310C130 300 80 262 80 210Z" fill="#D9404F"/>
+  <path d="M222 240C255 272 225 318 180 310C176 275 192 248 222 240Z" fill="#FFD2D7"/><path d="M80 205C80 235 96 258 118 275C134 245 116 206 80 205Z" fill="#FFD2D7"/>
+  <rect x="64" y="30" width="142" height="54" rx="24" fill="#fff"/><path d="M190 34Q214 2 190 4T184 34" stroke="#fff" stroke-width="7" fill="none"/>`),
+ gift:svg(300,300,`<rect x="35" y="125" width="230" height="160" rx="10" fill="#D9404F"/><rect x="20" y="85" width="260" height="56" rx="10" fill="#EC5F6C"/>
+  <path d="M150 85V285" stroke="#FFD97E" stroke-width="34"/><path d="M150 84C110 10 50 30 70 62C84 84 130 84 150 84C170 84 216 84 230 62C250 30 190 10 150 84Z" fill="none" stroke="#FFD97E" stroke-width="18" stroke-linejoin="round"/>`),
+ note:svg(280,300,`<path d="M95 225V60L235 30V195" stroke="#FFD97E" stroke-width="20" fill="none" stroke-linejoin="round"/><path d="M95 100L235 70" stroke="#FFD97E" stroke-width="20"/><ellipse cx="66" cy="232" rx="42" ry="32" fill="#FFD97E"/><ellipse cx="206" cy="202" rx="42" ry="32" fill="#FFD97E"/>`),
+ santa:person("#D9404F",`<path d="M32 368H228" stroke="#fff" stroke-width="32" stroke-linecap="round"/><path d="M50 292H210" stroke="#26364D" stroke-width="24"/><rect x="108" y="276" width="44" height="32" rx="5" fill="none" stroke="#FFD97E" stroke-width="8"/>`,
+  `<path d="M80 92C84 30 150 0 224 66L190 78L180 92Z" fill="#D9404F"/><circle cx="224" cy="74" r="19" fill="#fff"/><rect x="68" y="78" width="124" height="28" rx="14" fill="#fff"/>`),
+ bishop:person("#2A9470",`<path d="M130 220V385" stroke="#FFD97E" stroke-width="24"/>`,mitre("#F4F0E4"),staff,"#D8D3C6"),
+ sinter:person("#D9404F",`<path d="M130 190L88 385H172Z" fill="#fff"/>`,mitre("#D9404F"),staff),
+ parol:svg(200,200,`<circle cx="100" cy="90" r="80" fill="none" stroke="#EC5F6C" stroke-width="7"/>${star(100,90,74,"#FFD97E")}${star(100,90,40,"#D9404F")}<path d="M60 160L48 196M140 160L152 196" stroke="#FFD2D7" stroke-width="10" stroke-linecap="round"/>`),
+ genna:svg(200,200,`<path d="M150 18L82 142C66 172 34 168 28 140" stroke="#B9794F" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="142" cy="164" r="24" fill="#fff"/><path d="M124 150Q142 164 160 150" stroke="#D9404F" stroke-width="5" fill="none"/>`),
+ broom:svg(200,200,`<path d="M180 20L90 110" stroke="#B9794F" stroke-width="14" stroke-linecap="round"/><path d="M106 94C60 100 30 130 14 186C70 170 100 140 106 94Z" fill="#E8A94C"/><path d="M76 98L104 126" stroke="#D9404F" stroke-width="13"/>`),
+ goat:svg(200,200,`<path d="M40 92H132L150 52L184 74L160 98L150 134H40Z" fill="#E8B75A"/><path d="M50 130V190M74 130V190M120 130V190M142 130V190" stroke="#E8B75A" stroke-width="15"/><path d="M152 56C140 14 96 14 92 46" stroke="#B9794F" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M66 92V134M112 92V134" stroke="#D9404F" stroke-width="11"/><circle cx="160" cy="70" r="5" fill="#26364D"/>`),
+ krampus:svg(200,200,`<path d="M56 70C20 60 14 30 28 8C38 36 58 40 78 50M144 70C180 60 186 30 172 8C162 36 142 40 122 50" fill="#E8D9B8"/><path d="M100 40C48 40 44 100 56 140C66 176 88 194 100 194S134 176 144 140C156 100 152 40 100 40Z" fill="#6B4A46"/><path d="M66 92L92 104M134 92L108 104" stroke="#FFD97E" stroke-width="11" stroke-linecap="round"/><path d="M74 142Q100 160 126 142L116 166L106 152L94 152L84 166Z" fill="#fff"/>`),
+ book:svg(200,200,`<path d="M100 60C74 36 40 36 14 44V162C40 154 74 154 100 176C126 154 160 154 186 162V44C160 36 126 36 100 60Z" fill="#fff"/><path d="M100 60V176" stroke="#9FB7D4" stroke-width="6"/><path d="M34 74Q60 68 82 80M34 102Q60 96 82 108M118 80Q140 68 166 74M118 108Q140 96 166 102" stroke="#D9404F" stroke-width="7" fill="none" stroke-linecap="round"/>`)
+};
+const paint=r=>$$("[data-art]",r).forEach(e=>e.innerHTML=ART[e.dataset.art]);
+paint(document);
+
+(()=>{ // 마을
+ let h=`<path d="M0 250Q300 130 640 230T1280 200T1920 240V420H0Z" fill="#0D3B72"/>`;
+ const pine=(x,y,s)=>`<path d="M${x} ${y-150*s}L${x+50*s} ${y}H${x-50*s}Z" fill="#14564F"/><path d="M${x} ${y-150*s}L${x+20*s} ${y-90*s}Q${x} ${y-104*s} ${x-20*s} ${y-90*s}Z" fill="#fff"/>`;
+ [[60,320,1],[420,330,1.2],[720,320,.9],[1010,325,1.2],[1330,330,1],[1610,320,1.3],[1870,325,1]].forEach(a=>h+=pine(...a));
+ [[150,200,"#A8434E"],[500,170,"#B9794F"],[800,150,"#5A6FA0"],[1100,180,"#A8434E"],[1400,160,"#8C6A86"],[1690,140,"#B9794F"]].forEach(([x,w,c],i)=>{
+  const y=230+i%2*18;
+  h+=`<rect x="${x}" y="${y}" width="${w}" height="140" fill="${c}"/><rect x="${x+w*.68}" y="${y-84}" width="24" height="60" fill="#7A4B45"/><path d="M${x-18} ${y+6}L${x+w/2} ${y-82}L${x+w+18} ${y+6}Z" fill="#fff"/>`;
+  [.18,.6].forEach(k=>h+=`<rect x="${x+w*k}" y="${y+34}" width="34" height="42" rx="4" fill="#FFD97E"/><path d="M${x+w*k+17} ${y+34}v42M${x+w*k} ${y+55}h34" stroke="${c}" stroke-width="4"/>`);
+ });
+ $("#village").innerHTML=h+`<path d="M0 345Q260 310 560 345T1180 340T1920 345V420H0Z" fill="#EAF2FB"/>`;
+})();
+
+/* ===== 퀴즈 ===== */
+function quiz(el,i=0){
+ const set=QUIZ[el.dataset.quiz],it=set[i];
+ el.innerHTML=`<div class="num">퀴즈 ${i+1} / ${set.length}</div><div class="q">${it.q}</div>
+  <div class="opts ${it.o.length==2?"ox":""}">${it.o.map(t=>`<button>${t}</button>`).join("")}</div><div class="ans" aria-live="polite"></div>`;
+ $$(".opts button",el).forEach((b,n,all)=>b.onclick=()=>{
+  all.forEach(x=>x.disabled=true); all[it.a].classList.add("right");
+  if(n!==it.a)b.classList.add("wrong");
+  const more=i+1<set.length;
+  $(".ans",el).innerHTML=`<p><b>${n===it.a?"정답!":"아쉬워요!"}</b> ${it.w}</p>${more?'<button class="pill">다음 문제</button>':""}`;
+  if(more)$(".ans button",el).onclick=()=>quiz(el,i+1);
+ });
+}
+
+/* ===== 나라 ===== */
+$(".map").innerHTML=COUNTRIES.map(c=>`<button aria-pressed="false"><span class="art" data-art="${c[1]}"></span>${c[0]}</button>`).join("");
+paint($(".map"));
+const resetWorld=()=>{$$(".map button").forEach(b=>b.setAttribute("aria-pressed",false));$(".detail").innerHTML="<h3>카드를 골라요</h3><p>나라마다 크리스마스를 보내는 방법이 달라요.</p>"};
+$$(".map button").forEach((b,i,all)=>b.onclick=()=>{
+ all.forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $(".detail").innerHTML=`<h3>${COUNTRIES[i][2]}</h3><p>${COUNTRIES[i][3]}</p>`;
+});
+
+/* ===== 영상 ===== */
+const watch=v=>`https://www.youtube.com/watch?v=${v.id}${v.start?`&t=${v.start}s`:""}`;
+function resetVideo(s){
+ const v=VIDEOS[s.dataset.video],box=$(".player",s);
+ $("a",s).href=watch(v);
+ box.innerHTML=`<button class="play" style="background-image:url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)"><span>영상 보기</span></button>`;
+ $(".play",box).onclick=()=>{
+  if(location.protocol==="file:"){window.open(watch(v),"_blank","noopener");return}
+  box.innerHTML=`<iframe title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&start=${v.start}${v.end?`&end=${v.end}`:""}"></iframe>`;
+ };
+}
+
+/* ===== 이동 ===== */
+const slides=$$(".slide");
+let cur=-1,noteWin=null,startAt=0;
+function go(n){
+ n=Math.max(0,Math.min(slides.length-1,n)); if(n===cur)return;
+ if(cur>=0&&slides[cur].dataset.video)resetVideo(slides[cur]);
+ if(cur===0&&n===1&&!startAt)startAt=Date.now();
+ cur=n; const s=slides[n];
+ slides.forEach((x,i)=>x.classList.toggle("on",i===n));
+ document.body.classList.toggle("village","village" in s.dataset);
+ $$("[data-quiz]",s).forEach(e=>quiz(e)); if($(".map",s))resetWorld();
+ $("#count").textContent=`${n+1} / ${slides.length}`;
+ history.replaceState(null,"","#"+(n+1)); snowRun(!s.dataset.video); showNotes();
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const planned=n=>NOTES.slice(0,n).reduce((a,x)=>a+x[1],0);
+function noteHTML(){const [t,s,m]=NOTES[cur];return `<h2 style="font-size:1.3em;margin:0 0 .4em">${cur+1}. ${t} (${fmt(s)})</h2><p style="font-size:1em;color:inherit;margin:0 0 .8em">${m}</p><p style="font-size:.8em;color:inherit;margin:0">이 슬라이드가 끝날 예정 시각 ${fmt(planned(cur+1))} / 전체 ${fmt(planned(NOTES.length))}<br>다음: ${NOTES[cur+1]?NOTES[cur+1][0]:"끝"}</p>`}
+function showNotes(){
+ if(noteWin&&!noteWin.closed)noteWin.document.getElementById("n").innerHTML=noteHTML();
+ if(!$("#notes").hidden)$("#notes").innerHTML=noteHTML();
+}
+function toggleNotes(){
+ if(!$("#notes").hidden){$("#notes").hidden=true;return}
+ if(noteWin&&!noteWin.closed){noteWin.close();noteWin=null;return}
+ noteWin=window.open("","xmasNotes","width=720,height=560");
+ if(!noteWin){$("#notes").hidden=false;showNotes();return}
+ noteWin.document.body.innerHTML='<div id="t" style="font-size:36px;font-weight:800"></div><div id="n"></div>';
+ noteWin.document.title="발표자 대본";
+ noteWin.document.body.style.cssText="font:26px/1.6 'Malgun Gothic',sans-serif;padding:24px;margin:0;color:#12233A;background:#fff;word-break:keep-all";
+ noteWin.onkeydown=keys; showNotes(); tick();
+}
+function tick(){if(noteWin&&!noteWin.closed)noteWin.document.getElementById("t").textContent="지난 시간 "+fmt(startAt?(Date.now()-startAt)/1000:0)}
+setInterval(tick,1000);
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+function keys(e){
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if((e.key===" "||e.key==="Enter")&&e.target.closest&&e.target.closest("button,a"))return;
+ const k=e.key;
+ if(["ArrowRight","ArrowDown","PageDown"," "].includes(k)){e.preventDefault();go(cur+1)}
+ else if(["ArrowLeft","ArrowUp","PageUp"].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==="Home")go(0); else if(k==="End")go(slides.length-1);
+ else if(e.code==="KeyF")full(); else if(e.code==="KeyN")toggleNotes();
+}
+addEventListener("keydown",keys);
+addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail)b.blur()});
+$("#prev").onclick=()=>go(cur-1); $("#next").onclick=()=>go(cur+1);
+$("#noteBtn").onclick=toggleNotes; $("#full").onclick=full;
+
+/* ===== 눈 ===== */
+const cv=$("#snow"),cx=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let raf=0;
+const flakes=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3.2,p:Math.random()*6}));
+function draw(move){
+ cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle="#fff";
+ for(const f of flakes){
+  if(move){f.y+=f.r*.00035;f.p+=.01;f.x+=Math.sin(f.p)*.00025;if(f.y>1.01){f.y=-.01;f.x=Math.random()}}
+  cx.globalAlpha=.2+f.r*.13; cx.beginPath(); cx.arc(f.x*cv.width,f.y*cv.height,f.r,0,7); cx.fill();
+ }
+}
+const loop=()=>{draw(true);raf=requestAnimationFrame(loop)};
+function snowRun(on){cancelAnimationFrame(raf);cv.style.display=on?"block":"none";if(on)still?draw(false):loop()}
+function fit(){
+ const k=Math.min(innerWidth/1920,innerHeight/1080);
+ $("#stage").style.transform=`scale(${k}) translate(-50%,-50%)`;
+ cv.width=innerWidth;cv.height=innerHeight;if(still)draw(false);
+}
+addEventListener("resize",fit); fit();
+slides.filter(s=>s.dataset.video).forEach(resetVideo);
+addEventListener("hashchange",()=>go((parseInt(location.hash.slice(1))||1)-1));
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
